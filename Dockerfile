@@ -1,13 +1,20 @@
 # Damn Vulnerable NodeJS Application
 
-FROM node:carbon
-LABEL MAINTAINER "Subash SN"
+FROM node:20
+LABEL MAINTAINER="Subash SN"
 
 WORKDIR /app
 
+RUN groupadd -r appuser && useradd -m -r -g appuser appuser
+
+COPY package*.json ./
+
+RUN npm install && npm install -g nodemon
+
 COPY . .
 
-RUN chmod +x /app/entrypoint.sh \
-	&& npm install
+RUN chown -R appuser:appuser /app /home/appuser
+
+USER appuser
 
 CMD ["bash", "/app/entrypoint.sh"]

@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <% include ../common/head %>
+    <%- include('../common/head') %>
 </head>
 <body>
-    <% include ../common/navigation %>
+    <%- include('../common/navigation') %>
     <div class='container' style='min-height: 450px'><div class='row'><div class='col-md-12'>
 
         <% if (messages.success) { %>
@@ -27,7 +27,7 @@
             </tr>
         </table>
     </div></div></div>
-    <% include ../common/footer %>
+    <%- include('../common/footer') %>
     <script type="text/javascript">
         function appendUsers(users) {
             var table = document.getElementById('users-table'),i=0;

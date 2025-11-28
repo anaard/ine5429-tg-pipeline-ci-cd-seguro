@@ -1,0 +1,496 @@
+{
+    "version": "1.143.1",
+    "results": [
+        {
+            "check_id": "javascript.sequelize.security.audit.sequelize-enforce-tls.sequelize-enforce-tls",
+            "path": "config/db.js",
+            "start": {
+                "line": 1,
+                "col": 18,
+                "offset": 17
+            },
+            "end": {
+                "line": 8,
+                "col": 2,
+                "offset": 241
+            },
+            "extra": {
+                "message": "If TLS is disabled on server side (Postgresql server), Sequelize establishes connection without TLS and no error will be thrown. To prevent MITN (Man In The Middle) attack, TLS must be enforce by Sequelize. Set \"ssl: true\" or define settings \"ssl: {...}\"",
+                "metadata": {
+                    "cwe": [
+                        "CWE-319: Cleartext Transmission of Sensitive Information"
+                    ],
+                    "owasp": [
+                        "A03:2017 - Sensitive Data Exposure",
+                        "A02:2021 - Cryptographic Failures"
+                    ],
+                    "references": [
+                        "https://node-postgres.com/features/ssl",
+                        "https://nodejs.org/api/tls.html#tls_class_tls_tlssocket",
+                        "https://nodejs.org/api/tls.html#tls_tls_createsecurecontext_options",
+                        "https://nodejs.org/api/tls.html#tls_tls_default_min_version"
+                    ],
+                    "category": "security",
+                    "technology": [
+                        "sequelize"
+                    ],
+                    "subcategory": [
+                        "audit"
+                    ],
+                    "likelihood": "LOW",
+                    "impact": "LOW",
+                    "confidence": "LOW",
+                    "license": "Semgrep Rules License v1.0. For more details, visit semgrep.dev/legal/rules-license",
+                    "vulnerability_class": [
+                        "Mishandled Sensitive Information"
+                    ],
+                    "source": "https://semgrep.dev/r/javascript.sequelize.security.audit.sequelize-enforce-tls.sequelize-enforce-tls",
+                    "shortlink": "https://sg.run/yz6Z"
+                },
+                "severity": "WARNING",
+                "fingerprint": "requires login",
+                "lines": "requires login",
+                "validation_state": "NO_VALIDATOR",
+                "engine_kind": "OSS"
+            }
+        },
+        {
+            "check_id": "javascript.express.security.audit.express-open-redirect.express-open-redirect",
+            "path": "core/appHandler.js",
+            "start": {
+                "line": 185,
+                "col": 16,
+                "offset": 4189
+            },
+            "end": {
+                "line": 185,
+                "col": 22,
+                "offset": 4195
+            },
+            "extra": {
+                "message": "The application redirects to a URL specified by user-supplied input `req` that is not validated. This could redirect users to malicious locations. Consider using an allow-list approach to validate URLs, or warn users they are being redirected to a third-party website.",
+                "metadata": {
+                    "technology": [
+                        "express"
+                    ],
+                    "references": [
+                        "https://cheatsheetseries.owasp.org/cheatsheets/Unvalidated_Redirects_and_Forwards_Cheat_Sheet.html"
+                    ],
+                    "cwe": [
+                        "CWE-601: URL Redirection to Untrusted Site ('Open Redirect')"
+                    ],
+                    "category": "security",
+                    "owasp": [
+                        "A01:2021 - Broken Access Control"
+                    ],
+                    "subcategory": [
+                        "vuln"
+                    ],
+                    "likelihood": "HIGH",
+                    "impact": "MEDIUM",
+                    "confidence": "HIGH",
+                    "license": "Semgrep Rules License v1.0. For more details, visit semgrep.dev/legal/rules-license",
+                    "vulnerability_class": [
+                        "Open Redirect"
+                    ],
+                    "source": "https://semgrep.dev/r/javascript.express.security.audit.express-open-redirect.express-open-redirect",
+                    "shortlink": "https://sg.run/EpoP"
+                },
+                "severity": "WARNING",
+                "fingerprint": "requires login",
+                "lines": "requires login",
+                "validation_state": "NO_VALIDATOR",
+                "engine_kind": "OSS"
+            }
+        },
+        {
+            "check_id": "javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal",
+            "path": "models/index.js",
+            "start": {
+                "line": 51,
+                "col": 46,
+                "offset": 1029
+            },
+            "end": {
+                "line": 51,
+                "col": 50,
+                "offset": 1033
+            },
+            "extra": {
+                "message": "Detected possible user input going into a `path.join` or `path.resolve` function. This could possibly lead to a path traversal vulnerability,  where the attacker can access arbitrary files stored in the file system. Instead, be sure to sanitize or validate user input first.",
+                "metadata": {
+                    "owasp": [
+                        "A05:2017 - Broken Access Control",
+                        "A01:2021 - Broken Access Control"
+                    ],
+                    "cwe": [
+                        "CWE-22: Improper Limitation of a Pathname to a Restricted Directory ('Path Traversal')"
+                    ],
+                    "category": "security",
+                    "references": [
+                        "https://owasp.org/www-community/attacks/Path_Traversal"
+                    ],
+                    "technology": [
+                        "javascript",
+                        "node.js"
+                    ],
+                    "cwe2022-top25": true,
+                    "cwe2021-top25": true,
+                    "subcategory": [
+                        "vuln"
+                    ],
+                    "likelihood": "HIGH",
+                    "impact": "MEDIUM",
+                    "confidence": "LOW",
+                    "license": "Semgrep Rules License v1.0. For more details, visit semgrep.dev/legal/rules-license",
+                    "vulnerability_class": [
+                        "Path Traversal"
+                    ],
+                    "source": "https://semgrep.dev/r/javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal",
+                    "shortlink": "https://sg.run/OPqk"
+                },
+                "severity": "WARNING",
+                "fingerprint": "requires login",
+                "lines": "requires login",
+                "validation_state": "NO_VALIDATOR",
+                "engine_kind": "OSS"
+            }
+        },
+        {
+            "check_id": "javascript.express.security.audit.express-cookie-settings.express-cookie-session-no-domain",
+            "path": "server.js",
+            "start": {
+                "line": 37,
+                "col": 9,
+                "offset": 950
+            },
+            "end": {
+                "line": 50,
+                "col": 3,
+                "offset": 1248
+            },
+            "extra": {
+                "message": "Default session middleware settings: `domain` not set. It indicates the domain of the cookie; use it to compare against the domain of the server in which the URL is being requested. If they match, then check the path attribute next.",
+                "metadata": {
+                    "cwe": [
+                        "CWE-522: Insufficiently Protected Credentials"
+                    ],
+                    "owasp": [
+                        "A02:2017 - Broken Authentication",
+                        "A04:2021 - Insecure Design"
+                    ],
+                    "source-rule-url": "https://expressjs.com/en/advanced/best-practice-security.html",
+                    "category": "security",
+                    "technology": [
+                        "express"
+                    ],
+                    "cwe2021-top25": true,
+                    "subcategory": [
+                        "vuln"
+                    ],
+                    "likelihood": "HIGH",
+                    "impact": "LOW",
+                    "confidence": "MEDIUM",
+                    "references": [
+                        "https://owasp.org/Top10/A04_2021-Insecure_Design"
+                    ],
+                    "license": "Semgrep Rules License v1.0. For more details, visit semgrep.dev/legal/rules-license",
+                    "vulnerability_class": [
+                        "Cryptographic Issues"
+                    ],
+                    "source": "https://semgrep.dev/r/javascript.express.security.audit.express-cookie-settings.express-cookie-session-no-domain",
+                    "shortlink": "https://sg.run/rd41"
+                },
+                "severity": "WARNING",
+                "fingerprint": "requires login",
+                "lines": "requires login",
+                "validation_state": "NO_VALIDATOR",
+                "engine_kind": "OSS"
+            }
+        },
+        {
+            "check_id": "javascript.express.security.audit.express-cookie-settings.express-cookie-session-no-secure",
+            "path": "server.js",
+            "start": {
+                "line": 37,
+                "col": 9,
+                "offset": 950
+            },
+            "end": {
+                "line": 50,
+                "col": 3,
+                "offset": 1248
+            },
+            "extra": {
+                "message": "Default session middleware settings: `secure` not set. It ensures the browser only sends the cookie over HTTPS.",
+                "metadata": {
+                    "cwe": [
+                        "CWE-522: Insufficiently Protected Credentials"
+                    ],
+                    "owasp": [
+                        "A02:2017 - Broken Authentication",
+                        "A04:2021 - Insecure Design"
+                    ],
+                    "source-rule-url": "https://expressjs.com/en/advanced/best-practice-security.html",
+                    "category": "security",
+                    "technology": [
+                        "express"
+                    ],
+                    "cwe2021-top25": true,
+                    "subcategory": [
+                        "vuln"
+                    ],
+                    "likelihood": "HIGH",
+                    "impact": "LOW",
+                    "confidence": "MEDIUM",
+                    "references": [
+                        "https://owasp.org/Top10/A04_2021-Insecure_Design"
+                    ],
+                    "license": "Semgrep Rules License v1.0. For more details, visit semgrep.dev/legal/rules-license",
+                    "vulnerability_class": [
+                        "Cryptographic Issues"
+                    ],
+                    "source": "https://semgrep.dev/r/javascript.express.security.audit.express-cookie-settings.express-cookie-session-no-secure",
+                    "shortlink": "https://sg.run/9oKz"
+                },
+                "severity": "WARNING",
+                "fingerprint": "requires login",
+                "lines": "requires login",
+                "validation_state": "NO_VALIDATOR",
+                "engine_kind": "OSS"
+            }
+        }
+    ],
+    "errors": [],
+    "paths": {
+        "scanned": [
+            ".dockerignore",
+            ".gitignore",
+            ".gitlab-ci-local-env",
+            ".gitlab-ci.yml",
+            "Dockerfile",
+            "Dockerfile-dev",
+            "LICENSE",
+            "README.md",
+            "config/db.js",
+            "config/server.js",
+            "config/vulns.js",
+            "core/appHandler.js",
+            "core/authHandler.js",
+            "core/passport.js",
+            "docker-compose-ci.yml",
+            "docker-compose.yml",
+            "docs/README.md",
+            "docs/SUMMARY.md",
+            "docs/appsecco.md",
+            "docs/intro.md",
+            "docs/resources/ci1.png",
+            "docs/resources/cover.png",
+            "docs/resources/dvna.png",
+            "docs/resources/idor1.png",
+            "docs/resources/info-dis.png",
+            "docs/resources/info-dis2.png",
+            "docs/resources/jse1.png",
+            "docs/resources/jse2.png",
+            "docs/resources/missing-fn-access.png",
+            "docs/resources/powered-by.png",
+            "docs/resources/rce.png",
+            "docs/resources/secmis1.png",
+            "docs/resources/sqli1.png",
+            "docs/resources/sqli2.png",
+            "docs/resources/xss1.png",
+            "docs/resources/xxe1.png",
+            "docs/resources/xxe2.png",
+            "docs/setup.md",
+            "docs/solution/a1-injection.md",
+            "docs/solution/a10-insufficient-logging.md",
+            "docs/solution/a2-broken-auth.md",
+            "docs/solution/a3-sensitive-data-exposure.md",
+            "docs/solution/a4-xxe.md",
+            "docs/solution/a5-broken-access-control.md",
+            "docs/solution/a6-securty-misconfig.md",
+            "docs/solution/a7-xss.md",
+            "docs/solution/a8-insecure-deserialization.md",
+            "docs/solution/a9-using-components-with-known-vulnerability.md",
+            "docs/solution/ax-csrf.md",
+            "docs/solution/ax-unvalidated-redirects-and-forwards.md",
+            "entrypoint-dev.sh",
+            "entrypoint.sh",
+            "models/index.js",
+            "models/product.js",
+            "models/user.js",
+            "package-lock.json",
+            "package.json",
+            "public/assets/fa/css/font-awesome.css",
+            "public/assets/fa/css/font-awesome.min.css",
+            "public/assets/fa/fonts/FontAwesome.otf",
+            "public/assets/fa/fonts/fontawesome-webfont.eot",
+            "public/assets/fa/fonts/fontawesome-webfont.svg",
+            "public/assets/fa/fonts/fontawesome-webfont.ttf",
+            "public/assets/fa/fonts/fontawesome-webfont.woff",
+            "public/assets/fa/fonts/fontawesome-webfont.woff2",
+            "public/assets/fa/less/animated.less",
+            "public/assets/fa/less/bordered-pulled.less",
+            "public/assets/fa/less/core.less",
+            "public/assets/fa/less/fixed-width.less",
+            "public/assets/fa/less/font-awesome.less",
+            "public/assets/fa/less/icons.less",
+            "public/assets/fa/less/larger.less",
+            "public/assets/fa/less/list.less",
+            "public/assets/fa/less/mixins.less",
+            "public/assets/fa/less/path.less",
+            "public/assets/fa/less/rotated-flipped.less",
+            "public/assets/fa/less/screen-reader.less",
+            "public/assets/fa/less/stacked.less",
+            "public/assets/fa/less/variables.less",
+            "public/assets/fa/scss/_animated.scss",
+            "public/assets/fa/scss/_bordered-pulled.scss",
+            "public/assets/fa/scss/_core.scss",
+            "public/assets/fa/scss/_fixed-width.scss",
+            "public/assets/fa/scss/_icons.scss",
+            "public/assets/fa/scss/_larger.scss",
+            "public/assets/fa/scss/_list.scss",
+            "public/assets/fa/scss/_mixins.scss",
+            "public/assets/fa/scss/_path.scss",
+            "public/assets/fa/scss/_rotated-flipped.scss",
+            "public/assets/fa/scss/_screen-reader.scss",
+            "public/assets/fa/scss/_stacked.scss",
+            "public/assets/fa/scss/_variables.scss",
+            "public/assets/fa/scss/font-awesome.scss",
+            "routes/app.js",
+            "routes/main.js",
+            "server.js",
+            "sonar-project.properties",
+            "startup.sh",
+            "vars.env",
+            "views/app/admin.ejs",
+            "views/app/adminusers.ejs",
+            "views/app/bulkproducts.ejs",
+            "views/app/calc.ejs",
+            "views/app/modifyproduct.ejs",
+            "views/app/ping.ejs",
+            "views/app/products.ejs",
+            "views/app/useredit.ejs",
+            "views/app/usersearch.ejs",
+            "views/common/footer.ejs",
+            "views/common/head.ejs",
+            "views/common/navigation.ejs",
+            "views/forgotpw.ejs",
+            "views/learn.ejs",
+            "views/login.ejs",
+            "views/register.ejs",
+            "views/resetpw.ejs",
+            "views/vulnerabilities/a10_logging/description.ejs",
+            "views/vulnerabilities/a10_logging/reference.ejs",
+            "views/vulnerabilities/a10_logging/scenario.ejs",
+            "views/vulnerabilities/a1_injection/description.ejs",
+            "views/vulnerabilities/a1_injection/reference.ejs",
+            "views/vulnerabilities/a1_injection/scenario.ejs",
+            "views/vulnerabilities/a2_broken_auth/description.ejs",
+            "views/vulnerabilities/a2_broken_auth/reference.ejs",
+            "views/vulnerabilities/a2_broken_auth/scenario.ejs",
+            "views/vulnerabilities/a3_sensitive_data/description.ejs",
+            "views/vulnerabilities/a3_sensitive_data/reference.ejs",
+            "views/vulnerabilities/a3_sensitive_data/scenario.ejs",
+            "views/vulnerabilities/a4_xxe/description.ejs",
+            "views/vulnerabilities/a4_xxe/reference.ejs",
+            "views/vulnerabilities/a4_xxe/scenario.ejs",
+            "views/vulnerabilities/a5_broken_access_control/description.ejs",
+            "views/vulnerabilities/a5_broken_access_control/reference.ejs",
+            "views/vulnerabilities/a5_broken_access_control/scenario.ejs",
+            "views/vulnerabilities/a6_sec_misconf/description.ejs",
+            "views/vulnerabilities/a6_sec_misconf/reference.ejs",
+            "views/vulnerabilities/a6_sec_misconf/scenario.ejs",
+            "views/vulnerabilities/a7_xss/description.ejs",
+            "views/vulnerabilities/a7_xss/reference.ejs",
+            "views/vulnerabilities/a7_xss/scenario.ejs",
+            "views/vulnerabilities/a8_ides/description.ejs",
+            "views/vulnerabilities/a8_ides/reference.ejs",
+            "views/vulnerabilities/a8_ides/scenario.ejs",
+            "views/vulnerabilities/a9_vuln_component/description.ejs",
+            "views/vulnerabilities/a9_vuln_component/reference.ejs",
+            "views/vulnerabilities/a9_vuln_component/scenario.ejs",
+            "views/vulnerabilities/ax_csrf/description.ejs",
+            "views/vulnerabilities/ax_csrf/reference.ejs",
+            "views/vulnerabilities/ax_csrf/scenario.ejs",
+            "views/vulnerabilities/ax_redirect/description.ejs",
+            "views/vulnerabilities/ax_redirect/reference.ejs",
+            "views/vulnerabilities/ax_redirect/scenario.ejs",
+            "views/vulnerabilities/layout.ejs",
+            "wait-for-it.sh"
+        ]
+    },
+    "time": {
+        "rules": [],
+        "rules_parse_time": 0.9337539672851562,
+        "profiling_times": {
+            "config_time": 4.779782295227051,
+            "core_time": 2.0061333179473877,
+            "ignores_time": 0.0012722015380859375,
+            "total_time": 6.7875754833221436
+        },
+        "parsing_time": {
+            "total_time": 0.0,
+            "per_file_time": {
+                "mean": 0.0,
+                "std_dev": 0.0
+            },
+            "very_slow_stats": {
+                "time_ratio": 0.0,
+                "count_ratio": 0.0
+            },
+            "very_slow_files": []
+        },
+        "scanning_time": {
+            "total_time": 2.692415475845337,
+            "per_file_time": {
+                "mean": 0.008158834775288899,
+                "std_dev": 0.0009124778064076013
+            },
+            "very_slow_stats": {
+                "time_ratio": 0.0,
+                "count_ratio": 0.0
+            },
+            "very_slow_files": []
+        },
+        "matching_time": {
+            "total_time": 0.0,
+            "per_file_and_rule_time": {
+                "mean": 0.0,
+                "std_dev": 0.0
+            },
+            "very_slow_stats": {
+                "time_ratio": 0.0,
+                "count_ratio": 0.0
+            },
+            "very_slow_rules_on_files": []
+        },
+        "tainting_time": {
+            "total_time": 0.0,
+            "per_def_and_rule_time": {
+                "mean": 0.0,
+                "std_dev": 0.0
+            },
+            "very_slow_stats": {
+                "time_ratio": 0.0,
+                "count_ratio": 0.0
+            },
+            "very_slow_rules_on_defs": []
+        },
+        "fixpoint_timeouts": [],
+        "prefiltering": {
+            "project_level_time": 0.0,
+            "file_level_time": 0.0,
+            "rules_with_project_prefilters_ratio": 0.0,
+            "rules_with_file_prefilters_ratio": 0.9868986479404674,
+            "rules_selected_ratio": 0.1347867099884708,
+            "rules_matched_ratio": 0.1347867099884708
+        },
+        "targets": [],
+        "total_bytes": 0,
+        "max_memory_bytes": 1377457472
+    },
+    "engine_requested": "OSS",
+    "skipped_rules": [],
+    "profiling_results": []
+}

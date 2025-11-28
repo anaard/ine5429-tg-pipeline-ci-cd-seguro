@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <% include ../common/head %>
+    <%- include('../common/head') %>
 </head>
 <body>
-    <% include ../common/navigation %>
+    <%- include('../common/navigation') %>
     <div class='container' style='min-height: 450px'><div class='row'><div class='col-md-12'>
 
         <h2>
@@ -24,6 +24,7 @@
         <div>
             <h3>Upload products</h3>
             <form encType="multipart/form-data" method="post" action="/app/bulkproducts<% if(legacy){%>legacy<%}%>">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
                 <div class="input-group mb-3">
                     <div class="products-file">
                         <input type="file" name="products" class="file-input" id="inputfile" <% if(!legacy){ %> accept=".xml" <% } %>>
@@ -59,6 +60,6 @@
             <%} %>
         </div>
         </div></div></div>
-    <% include ../common/footer %>
+    <%- include('../common/footer') %>
 </body>
 </html>

@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <% include ../common/head %>
+    <%- include('../common/head') %>
 </head>
 <body>
-    <% include ../common/navigation %>
+    <%- include('../common/navigation') %>
     <div class='container' style='min-height: 450px'><div class='row'><div class='col-md-12'>
 
         <h2>
@@ -17,7 +17,7 @@
 
         <% if (output&&output.searchTerm) { %>
             <p class="bg-success">
-                Listing products with <strong>search query: </strong> <%- output.searchTerm %>
+                Listing products with <strong>search query: </strong> <%= output.searchTerm %>
                 &nbsp; &nbsp;
                 <small><a href="/app/products">
                     <i class="fa fa-remove"></i> Clear
@@ -46,13 +46,13 @@
             </tr>
             <% if (output && output.products) { for(var i=0; i<output.products.length; i++) { %>
             <tr>
-                <td><%- output.products[i].id %></td>
-                <td><%- output.products[i].name %></td>
-                <td><%- output.products[i].code %></td>
-                <td><%- output.products[i].tags %></td>
-                <td><%- output.products[i].description %></td>
+                <td><%= output.products[i].id %></td>
+                <td><%= output.products[i].name %></td>
+                <td><%= output.products[i].code %></td>
+                <td><%= output.products[i].tags %></td>
+                <td><%= output.products[i].description %></td>
                 <td>
-                    <a href='/app/modifyproduct?id=<%=output.products[i].id%>'>Edit</a>
+                    <a href='/app/modifyproduct?id=<%= output.products[i].id %>'>Edit</a>
                 </td>
             </tr>
             <% } }%>
@@ -67,6 +67,7 @@
                     </div>
                     <div class="modal-body">
                         <form id="listProduct" name="listProduct" action="/app/products" method="post">
+                            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
                             <fieldset>
 
                                 <div class="form-group ">
@@ -95,6 +96,6 @@
         </div>
 
         </div></div></div>
-    <% include ../common/footer %>
+    <%- include('../common/footer') %>
 </body>
 </html>

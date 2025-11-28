@@ -1,6 +1,5 @@
 # Damn Vulnerable NodeJS Application
 
-version: "2.1"
 services:
   app:
     build:

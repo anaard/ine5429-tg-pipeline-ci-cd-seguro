@@ -37,10 +37,12 @@ module.exports = function (passport) {
 		res.render('register')
 	})
 
-	router.get('/logout', function (req, res) {
-		req.logout();
-		res.redirect('/');
-	})
+	router.get('/logout', function (req, res, next) {
+		req.logout(function (err) {
+			if (err) { return next(err); }
+			res.redirect('/');
+		});
+	});
 
 	router.get('/forgotpw', function (req, res) {
 		res.render('forgotpw')

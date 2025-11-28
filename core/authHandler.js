@@ -18,7 +18,7 @@ module.exports.isNotAuthenticated = function (req, res, next) {
 
 module.exports.forgotPw = function (req, res) {
 	if (req.body.login) {
-		db.User.find({
+		db.User.findOne({
 			where: {
 				'login': req.body.login
 			}
@@ -40,7 +40,7 @@ module.exports.forgotPw = function (req, res) {
 
 module.exports.resetPw = function (req, res) {
 	if (req.query.login) {
-		db.User.find({
+		db.User.findOne({
 			where: {
 				'login': req.query.login
 			}
@@ -69,7 +69,7 @@ module.exports.resetPw = function (req, res) {
 module.exports.resetPwSubmit = function (req, res) {
 	if (req.body.password && req.body.cpassword && req.body.login && req.body.token) {
 		if (req.body.password == req.body.cpassword) {
-			db.User.find({
+			db.User.findOne({
 				where: {
 					'login': req.body.login
 				}

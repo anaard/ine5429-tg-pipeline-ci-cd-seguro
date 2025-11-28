@@ -1,6 +1,36 @@
 node_modules/
 docs/_book
 npm-debug.log
-vars.env
-package-lock.json
 .dev/
+
+# Gitlab-ci-local
+.gitlab-ci-local/
+.gitlab-ci-local-variables.yml
+
+# Sonarqube
+sonar-vulnerability-report.json
+sonar-vulnerability-hotspots.json
+
+# Semgrep
+semgrep-report.json
+
+# Dependency Check
+dependency-check-report.html
+dependency-check-report.json
+
+# NPM Audit
+npm-audit.json
+
+# Snyk
+snyk-report.json
+snyk-results.html
+
+# Owasp zap
+zap-report.html
+
+# Nikto
+nikto-report.htm
+
+!scan-results/**/*.json
+!scan-results/**/*.html
+!scan-results/**/*.htm

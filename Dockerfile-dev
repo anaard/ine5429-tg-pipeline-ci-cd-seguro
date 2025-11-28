@@ -1,11 +1,21 @@
 # Damn Vulnerable NodeJS Application
 # https://github.com/appsecco/dvna
 
-FROM node:carbon
-LABEL MAINTAINER "Subash SN"
+FROM node:20
+LABEL MAINTAINER="Subash SN"
 
 WORKDIR /app
 
-RUN npm install -g nodemon
+RUN groupadd -r appuser && useradd -m -r -g appuser appuser
 
-CMD ["/bin/bash", "/app/entrypoint-dev.sh"]
+COPY package*.json ./
+
+RUN npm install && npm install -g nodemon
+
+COPY . .
+
+RUN chown -R appuser:appuser /app /home/appuser
+
+USER appuser
+
+CMD ["bash", "/app/entrypoint-dev.sh"]

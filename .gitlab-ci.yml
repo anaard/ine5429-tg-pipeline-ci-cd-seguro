@@ -1,0 +1,290 @@
+stages:
+  - sast
+  - build
+  - sca
+  - deploy
+  - dast
+
+#############################################
+# 1. SAST                                   #
+#############################################
+
+# Importante:
+# O Sonarqube é composto por dois componentes, o Sonarqube Server e o Sonar Scanner.
+# O servidor Sonarqube é executado fora do pipeline, em outro container Docker.
+
+# Para executar o sonarqube server em localhost:9000:
+# `docker run -d --name sonarqube -p 9000:9000 sonarqube:community`
+
+# É necessário acessar a UI (user:admin, senha:admin), criar um projeto (local), com nome e chave, e criar um token. 
+# Há um tutorial no próprio site de como configurar para o gitlab (Analysis Method) e gerar um token. 
+# O par de nome e chave criado deve ser adicionado ao arquivo "sonar-project.properties".
+
+# Para que o container do gitlab-ci-local consiga acessá-lo, é necessário adicionar um host extra ao rodar o gitlab-ci-local:
+# `gitlab-ci-local --extra-host=sonarqube:host-gateway sonarqube_sast`
+
+sonarqube_sast:
+  stage: sast
+  image: sonarsource/sonar-scanner-cli:latest
+  variables:
+    SONAR_HOST_URL: "http://sonarqube:9000" 
+    SONAR_LOGIN: "$SONAR_TOKEN" # .gitlab-ci-local-variables.yml
+    SONAR_USER_HOME: "${CI_PROJECT_DIR}/.sonar"  # Define a localização do cache da análise.
+    GIT_DEPTH: "0"  # Instrui o git a buscar todos os branches do projeto, necessários para a tarefa de análise.
+  cache:
+    key: "${CI_JOB_NAME}"
+    paths:
+      - .sonar/cache
+  script: 
+    - sonar-scanner
+    - export PROJECT_KEY=$(grep 'sonar.projectKey' sonar-project.properties | cut -d'=' -f2)
+
+    # JSON com vulnerabilidades.
+    - curl -u "$SONAR_LOGIN:" "$SONAR_HOST_URL/api/issues/search?componentKeys=$PROJECT_KEY&types=VULNERABILITY&ps=500" -o sonar-vulnerability-report.json
+    
+    # JSON com Security Hotspots.
+    # Para baixar corretamente o arquivo, é necessário criar um token do tipo User.
+    # Logar no Sonarqube -> Clicar no seu perfil -> Minha conta -> Segurança -> Gerar novo token do tipo "User" -> Atualizar o valor de SONAR_TOKEN.
+    - curl -u "$SONAR_LOGIN:" "$SONAR_HOST_URL/api/hotspots/search?projectKey=$PROJECT_KEY&ps=500" -o sonar-vulnerability-hotspots.json
+
+  allow_failure: true
+  artifacts:
+    paths:
+      - sonar-vulnerability-report.json
+      - sonar-vulnerability-hotspots.json
+    expire_in: 1 week
+
+semgrep_sast:
+  stage: sast
+  image: semgrep/semgrep
+  script:
+    - semgrep ci --config=auto --exclude=scan-results --json > semgrep-report.json || true
+  artifacts:
+    paths:
+      - semgrep-report.json
+    expire_in: 1 week
+
+#############################################
+# 2. Build da aplicação e das dependências  #
+#############################################
+
+docker_build:
+  stage: build
+  image: docker:latest
+  services:
+    - docker:dind
+  script:
+    # Constrói a imagem da aplicação (utilizando Dockerfile-dev).
+    - docker build -t dvna-app:latest -f Dockerfile-dev .
+    # Puxa a imagem do banco de dados.
+    - docker pull mysql:5.7
+    # Salva a imagem buildada para que outras etapas possam carregá-la.
+    - docker save dvna-app:latest -o dvna-app.tar
+  artifacts:
+    paths:
+      - dvna-app.tar
+    expire_in: 1 week
+    
+# Gera o diretório node_modules, utilizado pelos jobs da etapa de SCA.
+build_dependencies:
+  stage: build
+  image: node:20-alpine
+  script:
+    - npm ci --ignore-scripts
+  artifacts:
+    paths:
+      - node_modules/
+    expire_in: 1 week
+
+#############################################
+# 3. SCA                                    #
+#############################################
+
+# Importante: O job Dependency-Check que utiliza a imagem original do OWASP está desativado por padrão, 
+# pois a atualização da base de dados do NVD é extremamente lenta (~30 minutos) ao executar o job pela primeira vez. 
+# Execute manualmente apenas quando necessário.
+owasp_dependency_check:
+  stage: sca
+  needs: ["build_dependencies"]
+  image: 
+    name: owasp/dependency-check:latest
+    entrypoint: [""]
+  variables:
+    DATA_DIRECTORY: "$CI_PROJECT_DIR/.owasp-dependency-check"
+  when: manual
+  cache:
+    key: owasp-dependency-check-data
+    paths:
+      - .owasp-dependency-check
+  script:
+    - >
+      /usr/share/dependency-check/bin/dependency-check.sh 
+      --scan "./" 
+      --format HTML 
+      --data "$DATA_DIRECTORY" 
+      --project "$CI_PROJECT_NAME"
+  artifacts:
+    paths:
+      - owasp-dependency-check-report.html
+    expire_in: 1 week
+
+# Este job utiliza a imagem mantida pelo GitLab, atualizada diariamente, evitando a necessidade
+# de baixar manualmente a base de dados do NVD (processo lento e demorado).
+# Mais detalhes em: https://gitlab.com/gitlab-ci-utils/docker-dependency-check
+dependency_check:
+  image:
+    name: registry.gitlab.com/gitlab-ci-utils/docker-dependency-check:latest
+    entrypoint: [""]
+  stage: sca
+  needs: ["build_dependencies"]
+  script:
+    - >
+      /usr/share/dependency-check/bin/dependency-check.sh --scan "./" --format ALL
+      --project "$CI_PROJECT_NAME" --failOnCVSS 0
+  allow_failure: true
+  artifacts:
+    when: always
+    paths:
+      - "./dependency-check-report.html"
+      - "./dependency-check-report.json"
+    expire_in: 1 week
+
+npm_audit:
+  stage: sca
+  image: node:20-alpine
+  needs: ["build_dependencies"]
+  script:
+    - npm audit --json > npm-audit.json
+  artifacts:
+    when: always
+    paths:
+      - npm-audit.json
+    expire_in: 1 week
+  allow_failure: true
+
+snyk_sca:
+  image: node:latest
+  stage: sca
+  needs: ["build_dependencies"]
+  before_script:
+    - npm install -g npm@latest
+    - npm install -g snyk
+    - npm install snyk-to-html -g
+
+    - snyk auth $SNYK_TOKEN
+  script:
+    - snyk monitor --project-name=$CI_PROJECT_NAME
+    
+    # Gera apenas o html.
+    - snyk test --json | snyk-to-html -o snyk-results.html || true
+ 
+    # Gera também o json (menos legível).
+    # - snyk test --json-file-output=snyk-report.json || true
+    # - snyk-to-html -i snyk-report.json -o snyk-results.html || true
+  artifacts:
+    when: always
+    paths:
+      - snyk-report.json
+      - snyk-results.html
+    expire_in: 1 week
+
+#############################################
+# 4. Deploy da aplicação (para testes DAST) #
+#############################################
+
+# Como estamos utilizando o gitlab-ci-local para executar este pipeline, a aplicação precisa ser iniciada no 
+# mesmo job em que os testes serão executados, garantindo que os containers possam se comunicar.
+# Em um pipeline real, o deploy ficaria em um job separado dos testes; os comandos abaixo simulam o que seria executado nesse contexto.
+deploy_app:
+  stage: deploy
+  image: docker:latest
+  services:
+    - docker:dind
+  needs: ["docker_build"]
+  before_script:
+    - apk add --no-cache docker-cli-compose curl
+  script:
+    - docker load -i dvna-app.tar
+    - docker compose -f docker-compose-ci.yml up -d
+    - export NET=$(docker network ls --format '{{.Name}}' | grep _default | head -n 1)
+    - echo "Waiting for application to be ready..."
+    - |
+      for i in $(seq 1 60); do
+        if docker run --rm --network "$NET" alpine:latest wget --spider -q http://app:9090; then
+          echo "Ready!"
+          break
+        fi
+        echo "Waiting... ($i/60)"
+        sleep 2
+      done
+    - docker compose -f docker-compose-ci.yml down
+  when: manual
+
+#############################################
+# 5. DAST                                   #
+#############################################
+
+deploy_and_run_zap_scan:
+  stage: dast
+  image: docker:latest
+  needs: ["docker_build"]
+  services:
+    - docker:dind
+  before_script:
+    - apk add --no-cache docker-cli-compose curl
+  script:
+    - docker load -i dvna-app.tar
+    - docker compose -f docker-compose-ci.yml up -d
+    - export NET=$(docker network ls --format '{{.Name}}' | grep _default | head -n 1)
+
+    - echo "Waiting for application to be ready..."
+    - |
+      for i in $(seq 1 60); do
+        if docker run --rm --network "$NET" alpine:latest wget --spider -q http://app:9090; then
+          echo "App is ready!"
+          break
+        fi
+        echo "Waiting... ($i/60)"
+        sleep 2
+      done
+
+    - echo "Starting ZAP baseline scan..."
+    - time docker run --rm --network "$NET" -v "$(pwd)":/zap/wrk zaproxy/zap-stable zap-baseline.py -t http://app:9090 -r zap-report.html -I
+    - docker compose -f docker-compose-ci.yml down
+  artifacts:
+    paths:
+      - zap-report.html
+    expire_in: 1 week
+  allow_failure: true
+
+deploy_and_run_nikto_scan:
+  stage: dast
+  image: docker:latest
+  needs: ["docker_build"]
+  services:
+    - docker:dind
+  before_script:
+    - apk add --no-cache docker-cli-compose curl
+  script:
+    - docker load -i dvna-app.tar
+    - docker compose -f docker-compose-ci.yml up -d
+    - export NET=$(docker network ls --format '{{.Name}}' | grep _default | head -n 1)
+
+    - echo "Waiting for application to be ready..."
+    - |
+      for i in $(seq 1 60); do
+        if docker run --rm --network "$NET" alpine:latest wget --spider -q http://app:9090; then
+          break
+        fi
+        echo "Waiting... ($i/60)"
+        sleep 2
+      done
+
+    - time docker run --rm --network "$NET" -v $(pwd):/output ghcr.io/sullo/nikto:latest -h http://app:9090 -output /output/nikto-report.htm -Format htm
+    - docker compose -f docker-compose-ci.yml down
+
+  artifacts:
+    when: always
+    paths:
+      - nikto-report.htm
+    expire_in: 1 week

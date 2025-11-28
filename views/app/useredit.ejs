@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <% include ../common/head %>
+    <%- include('../common/head') %>
 </head>
 <body>
-<% include ../common/navigation %>
+<%- include('../common/navigation') %>
 <div class='container' style='min-height: 450px'><div class='row'><div class='col-md-12'>
 
     <div class='row'>
@@ -22,6 +22,7 @@
             <% } %>
 
             <form id="editUser" name="editUser" action="/app/useredit" method="post">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
                 <fieldset>
                     <h3> Update User Information </h3><br>
                     
@@ -75,6 +76,6 @@
     </div>
 
 </div></div></div>
-<% include ../common/footer %>
+<%- include('../common/footer') %>
 </body>
 </html>

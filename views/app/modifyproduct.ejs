@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <% include ../common/head %>
+    <%- include('../common/head') %>
 </head>
 <body>
-    <% include ../common/navigation %>
+    <%- include('../common/navigation') %>
     <div class='container' style='min-height: 450px'><div class='row'><div class='col-md-12'>
 
     <h2>
@@ -26,6 +26,7 @@
     <% } %>
 
     <form id="addEditProduct" name="addEditProduct" action="/app/modifyproduct" method="post">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
         <fieldset>
 
             <input type="hidden" name="id" value="<%= output.product.id %>" id="addEditProduct_product_id" />
@@ -75,6 +76,6 @@
     </script>
 
     </div></div></div>
-    <% include ../common/footer %>
+    <%- include('../common/footer') %>
 </body>
 </html>
